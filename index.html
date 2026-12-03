@@ -8,6 +8,12 @@
 <link rel="icon" type="image/svg+xml" href="assets/image/logo.svg">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="assets/css/style.css">
+<script>
+  // Apply the saved (or system) theme before first paint so the page never flashes the wrong colours.
+  try { var savedTheme = JSON.parse(localStorage.getItem('floorset.settings') || '{}').theme; } catch (e) {}
+  document.documentElement.dataset.theme = ['light', 'dark', 'navy'].indexOf(savedTheme) >= 0
+    ? savedTheme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+</script>
 </head>
 <body>
 <header class="topbar">
@@ -30,6 +36,12 @@
       </div>
     </div>
     <button class="btn btn-icon" id="bHelp" title="格式說明與操作方式" aria-label="說明">?</button>
+    <button class="btn btn-icon" id="bSettings" title="設定" aria-label="設定">
+      <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
   </div>
 </header>
 
@@ -126,6 +138,74 @@
     <li>拖曳空白處平移、滾輪縮放、點選區塊鎖定，<kbd>Esc</kbd> 取消選取，<kbd>F</kbd> 符合畫面。</li>
     <li>可直接把測資與解答一起拖進頁面。</li>
   </ul>
+</dialog>
+
+<dialog id="settings" class="settings" aria-labelledby="settingsTitle">
+  <div class="dialog-head"><h2 id="settingsTitle">設定</h2><button class="btn btn-icon" data-close aria-label="關閉">✕</button></div>
+  <p class="note">變更會立即套用，並儲存在這個瀏覽器中。</p>
+
+  <h3>外觀</h3>
+  <div class="theme-grid" role="radiogroup" aria-label="背景主題">
+    <label class="theme-card">
+      <input type="radio" name="theme" value="light" data-setting="theme">
+      <span class="theme-preview" data-theme="light"><i></i><i></i><i></i></span>
+      <span>淺色</span>
+    </label>
+    <label class="theme-card">
+      <input type="radio" name="theme" value="dark" data-setting="theme">
+      <span class="theme-preview" data-theme="dark"><i></i><i></i><i></i></span>
+      <span>深色</span>
+    </label>
+    <label class="theme-card">
+      <input type="radio" name="theme" value="navy" data-setting="theme">
+      <span class="theme-preview" data-theme="navy"><i></i><i></i><i></i></span>
+      <span>深藍</span>
+    </label>
+  </div>
+  <div class="setting-row">
+    <div><b>公式大小</b><span>評分面板中 LaTeX 公式的字級</span></div>
+    <select data-setting="texScale" aria-label="公式大小">
+      <option value="0.9">小</option>
+      <option value="1">標準</option>
+      <option value="1.15">大</option>
+    </select>
+  </div>
+  <div class="setting-row">
+    <div><b>小數位數</b><span>Cost、HPWL、面積等數值顯示到小數第幾位</span></div>
+    <select data-setting="decimals" aria-label="小數位數">
+      <option value="2">2 位</option>
+      <option value="3">3 位</option>
+      <option value="4">4 位</option>
+      <option value="6">6 位</option>
+    </select>
+  </div>
+
+  <h3>畫布</h3>
+  <div class="setting-row">
+    <div><b>拖曳吸附</b><span>拖曳區塊時自動對齊鄰近區塊的邊</span></div>
+    <label class="switch"><input type="checkbox" data-setting="snap" aria-label="拖曳吸附"><span></span></label>
+  </div>
+  <div class="setting-row">
+    <div><b>吸附距離</b><span>距離多近時開始吸附（螢幕像素）</span></div>
+    <div class="range"><input type="range" min="2" max="24" step="1" data-setting="snapDistance" aria-label="吸附距離"><output data-output="snapDistance"></output></div>
+  </div>
+  <div class="setting-row">
+    <div><b>背景連線透明度</b><span>開啟「全部連線」圖層時的連線濃淡</span></div>
+    <div class="range"><input type="range" min="0.1" max="0.9" step="0.05" data-setting="netOpacity" aria-label="背景連線透明度"><output data-output="netOpacity"></output></div>
+  </div>
+  <div class="setting-row">
+    <div><b>原點座標軸</b><span>在畫布上標示 x = 0 與 y = 0</span></div>
+    <label class="switch"><input type="checkbox" data-setting="showAxes" aria-label="原點座標軸"><span></span></label>
+  </div>
+  <div class="setting-row">
+    <div><b>滑鼠提示</b><span>滑過區塊時顯示位置、尺寸與約束</span></div>
+    <label class="switch"><input type="checkbox" data-setting="tooltips" aria-label="滑鼠提示"><span></span></label>
+  </div>
+
+  <div class="dialog-foot">
+    <button class="btn" id="bResetSettings">恢復預設值</button>
+    <button class="btn btn-primary" data-close>完成</button>
+  </div>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

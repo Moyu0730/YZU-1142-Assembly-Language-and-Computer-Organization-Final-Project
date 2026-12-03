@@ -8,14 +8,16 @@ export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': 
 export const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 // ---- numbers ----
-export const fmt = (v, d = 4) => Number.isFinite(v) ? (+v.toFixed(d)).toLocaleString('en-US', { maximumFractionDigits: d }) : String(v);
+/** Default decimal places; updated from the user's settings. */
+export const numberFormat = { decimals: 4 };
+export const fmt = (v, d = numberFormat.decimals) => Number.isFinite(v) ? (+v.toFixed(d)).toLocaleString('en-US', { maximumFractionDigits: d }) : String(v);
 export const pct = (v, sign = false) => (sign && v > 0 ? '+' : '') + fmt(v * 100, 2) + '%';
 const sig3 = v => (+v.toPrecision(3)).toString();
 // Small-case weights are tiny (n = 21 is ~1e-5 %), so they use 3 significant digits.
 export const sigPct = v => sig3(v * 100).replace(/e([+-]\d+)/, '×10^$1') + '%';
 
 // ---- TeX ----
-export const tn = (v, d = 4) => fmt(v, d).replace(/,/g, '{,}');
+export const tn = (v, d = numberFormat.decimals) => fmt(v, d).replace(/,/g, '{,}');
 export const tp = v => tn(v * 100, 2) + T`\%`;
 export const tsig = v => sig3(v).replace(/e([+-]\d+)/, T`\times10^{$1}`);
 

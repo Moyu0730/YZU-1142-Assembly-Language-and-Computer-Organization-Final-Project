@@ -12,8 +12,8 @@ import { cssVar, fmt, pct, boundaryText, frameScheduler } from '../utils.js';
 const THEME_KEYS = ['text', 'muted', 'accent', 'ok', 'bad', 'soft', 'fixed', 'pre', 'pin', 'net', 'axis', 'panel'];
 
 export class CanvasView {
-  constructor({ canvas, stage, legend, banner, tip }, model, view) {
-    Object.assign(this, { canvas, stage, legend, banner, tip, model, view });
+  constructor({ canvas, stage, legend, banner, tip }, model, view, settings) {
+    Object.assign(this, { canvas, stage, legend, banner, tip, model, view, settings });
     this.ctx = canvas.getContext('2d');
     this.invalidate = frameScheduler(() => this.draw());
 
@@ -22,6 +22,7 @@ export class CanvasView {
       if (type === 'case' || refit) this.fit(); else this.invalidate();
     });
     view.on('change', () => this.invalidate());
+    settings.on('change', () => this.invalidate());   // theme colours, net opacity, axes
     new ResizeObserver(() => this.invalidate()).observe(canvas);
   }
 
@@ -90,9 +91,11 @@ export class CanvasView {
     const issues = hardIssues(res);
 
     // origin axes
-    ctx.strokeStyle = theme.axis; ctx.lineWidth = 1;
-    const [ox, oy] = this.toScreen(0, 0);
-    line([ox, 0], [ox, H]); line([0, oy], [W, oy]);
+    if (this.settings.get('showAxes')) {
+      ctx.strokeStyle = theme.axis; ctx.lineWidth = 1;
+      const [ox, oy] = this.toScreen(0, 0);
+      line([ox, 0], [ox, H]); line([0, oy], [W, oy]);
+    }
 
     // bounding box
     if (view.layers.bbox) {
@@ -143,7 +146,7 @@ export class CanvasView {
     const nets = focusNets || { b2b: view.layers.b2b ? tc.b2b : [], p2b: view.layers.p2b ? tc.p2b : [] };
     const maxWeight = Math.max(1, ...tc.b2b.map(e => e[2]), ...tc.p2b.map(e => e[2]));
     const width = w => (focusNets ? 1.2 : 0.6) + 2.2 * w / maxWeight;
-    ctx.globalAlpha = focusNets ? 0.9 : 0.35;
+    ctx.globalAlpha = focusNets ? 0.9 : this.settings.get('netOpacity');
     ctx.strokeStyle = focusNets ? theme.accent : theme.net;
     nets.b2b.forEach(([i, j, w]) => {
       if (i >= pos.length || j >= pos.length) return;
@@ -216,7 +219,7 @@ export class CanvasView {
   // ---------------------------------------------------------------- tooltip
   showTip(i, sx, sy) {
     const { tip, model } = this;
-    if (i < 0) { tip.hidden = true; return; }
+    if (i < 0 || !this.settings.get('tooltips')) { tip.hidden = true; return; }
     const tc = model.testcase, r = model.positions[i], c = tc.cons[i], nets = this.netsOf(i);
     const boundary = model.result.bnd.find(b => b.i === i), issues = hardIssues(model.result).get(i);
     const err = tc.area[i] > 0 ? (r[2] * r[3] - tc.area[i]) / tc.area[i] : 0;

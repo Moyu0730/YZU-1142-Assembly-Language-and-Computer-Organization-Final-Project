@@ -11,7 +11,6 @@
 import { snapPosition } from '../core/geometry.js';
 
 const DRAG_THRESHOLD = 3;   // px before a press becomes a drag
-const SNAP_DISTANCE = 8;    // px on screen
 
 class PointerState {
   constructor(ctl) { this.ctl = ctl; }
@@ -98,7 +97,10 @@ class DraggingBlockState extends PointerState {
     let x = this.from[0] + wx - this.grab[0];
     let y = this.from[1] + wy - this.grab[1];
     let guides = null;
-    if (!e.altKey) ({ x, y, guides } = snapPosition(model.positions, this.index, x, y, SNAP_DISTANCE / view.camera.scale));
+    const { settings } = this.ctl;
+    if (settings.get('snap') && !e.altKey) {
+      ({ x, y, guides } = snapPosition(model.positions, this.index, x, y, settings.get('snapDistance') / view.camera.scale));
+    }
     view.set({ guides });
     model.setRect(this.key, this.index, [x, y, this.from[2], this.from[3]]);
   }
@@ -113,8 +115,8 @@ class DraggingBlockState extends PointerState {
 }
 
 export class PointerController {
-  constructor(canvasView, model, view, app) {
-    Object.assign(this, { canvasView, model, view, app });
+  constructor(canvasView, model, view, app, settings) {
+    Object.assign(this, { canvasView, model, view, app, settings });
     this.state = new IdleState(this);
     const canvas = canvasView.canvas;
 

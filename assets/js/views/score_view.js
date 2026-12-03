@@ -22,10 +22,11 @@ const capped = (chips, n = 24) => chips.slice(0, n).join('') + (chips.length > n
 const NO_BASELINE = '<span class="warn">未提供 baseline：依官方 evaluator 的做法，gap 以 0 計。</span>';
 
 export class ScoreView {
-  constructor(root, model, view, app) {
+  constructor(root, model, view, app, settings) {
     Object.assign(this, { root, model, view, app });
     this.invalidate = frameScheduler(() => this.render());
     model.on('change', () => this.invalidate());
+    settings.on('change', patch => { if ('decimals' in patch || 'texScale' in patch) this.invalidate(); });
     view.on('change', patch => { if ('group' in patch) this.#syncGroupChips(); });
     this.#bindEvents();
   }
@@ -58,7 +59,7 @@ export class ScoreView {
     return `
       <section class="score-card${r.feasible ? '' : ' is-bad'}">
         <div class="score-head"><span class="eyebrow">此測資 Cost・${LAYOUTS[this.model.activeKey].label}${edited}</span>${r.feasible ? pill('可行', 'ok') : pill('不可行', 'bad')}</div>
-        <div class="score-value">${fmt(r.cost, 4)}</div>
+        <div class="score-value">${fmt(r.cost)}</div>
         <div class="score-eq">${breakdown}</div>
         <div class="metrics">
           ${metric('HPWL gap', pct(r.hpwlGap, true), 'hpwl', gapKind(r.hpwlGap))}
@@ -132,7 +133,7 @@ export class ScoreView {
   #cost(r) {
     const raw = Math.min(r.quality * r.violF * r.rtAdj, P.M - 1e-6);
     const { runtime, median } = this.model.params;
-    return this.#section('cost', 'Cost 公式', pill(fmt(r.cost, 4), r.feasible ? '' : 'bad'), `
+    return this.#section('cost', 'Cost 公式', pill(fmt(r.cost), r.feasible ? '' : 'bad'), `
       ${equation(T`Q=1+\alpha\bigl(\max(0,\mathrm{HPWL}_{\text{gap}})+\max(0,\mathrm{Area}_{\text{gap}})\bigr)`,
         T`Q=1+0.5\,(${tn(Math.max(0, r.hpwlGap))}+${tn(Math.max(0, r.areaGap))})=${tn(r.quality)}`,
         '品質項：比 baseline 好的 gap 會被截成 0，不會額外加分。')}
