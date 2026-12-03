@@ -51,8 +51,13 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* Desktop: the page exactly fills the viewport; only the panels scroll. */
+html, body { height: 100%; }
 body {
   margin: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: var(--bg);
   color: var(--text);
   font: 14px/1.55 system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
@@ -104,13 +109,24 @@ select, input[type=number] {
 
 /* ---------- layout ---------- */
 .layout {
-  display: grid; grid-template-columns: 280px minmax(0, 1fr) 420px; gap: 12px;
-  padding: 12px; height: calc(100vh - 59px);
+  display: grid; grid-template-columns: 280px minmax(0, 1fr) 420px; grid-template-rows: minmax(0, 1fr); gap: 12px;
+  padding: 12px; flex: 1; min-height: 0;
 }
 .panel {
+  position: relative; /* contain KaTeX's absolutely positioned MathML so it can't overflow the page */
   background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
   overflow: auto; min-height: 0;
 }
+
+/* Thin, low-contrast scrollbars for every scrollable area */
+.panel, .tbl, .eq, dialog { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+.panel::-webkit-scrollbar, .tbl::-webkit-scrollbar, .eq::-webkit-scrollbar, dialog::-webkit-scrollbar { width: 8px; height: 8px; }
+.panel::-webkit-scrollbar-thumb, .tbl::-webkit-scrollbar-thumb, .eq::-webkit-scrollbar-thumb, dialog::-webkit-scrollbar-thumb {
+  background: var(--border); border-radius: 8px; border: 2px solid transparent; background-clip: padding-box;
+}
+.panel::-webkit-scrollbar-thumb:hover, .tbl::-webkit-scrollbar-thumb:hover { background-color: var(--muted); }
+.panel::-webkit-scrollbar-track, .tbl::-webkit-scrollbar-track, .eq::-webkit-scrollbar-track, dialog::-webkit-scrollbar-track { background: transparent; }
+.panel::-webkit-scrollbar-button, .tbl::-webkit-scrollbar-button, .eq::-webkit-scrollbar-button, dialog::-webkit-scrollbar-button { display: none; }
 #left { display: flex; flex-direction: column; }
 .block { padding: 16px; border-bottom: 1px solid var(--border); }
 .block:last-child { border-bottom: 0; }
@@ -221,7 +237,7 @@ canvas.grabbing { cursor: grabbing; }
 .acc[open] .chev { transform: rotate(90deg); }
 .acc-body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 10px; }
 
-.eq { background: var(--surface); border-radius: 8px; padding: 6px 12px; overflow-x: auto; scrollbar-width: thin; }
+.eq { background: var(--surface); border-radius: 8px; padding: 6px 12px; overflow-x: auto; }
 .eq .katex-display { margin: .45em 0; }
 .eq .katex, .check .katex { font-size: 1.05em; }
 .eq-sub { border-top: 1px dashed var(--border); }
@@ -271,7 +287,9 @@ pre { background: var(--surface); border-radius: 8px; padding: 10px 12px; overfl
 
 /* ---------- responsive ---------- */
 @media (max-width: 1180px) {
-  .layout { grid-template-columns: 260px minmax(0, 1fr); height: auto; }
+  html, body { height: auto; }
+  body { overflow: auto; }
+  .layout { grid-template-columns: 260px minmax(0, 1fr); grid-template-rows: auto; }
   #left, .stage { height: 72vh; }
   #right { grid-column: 1 / -1; }
 }
