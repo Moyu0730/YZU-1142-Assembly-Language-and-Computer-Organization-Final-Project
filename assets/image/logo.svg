@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="FloorSet Visualizer">
+  <rect x="2" y="2" width="60" height="60" rx="10" fill="#1e3a8a"/>
+  <g stroke="#0b1b4d" stroke-width="2">
+    <rect x="10" y="10" width="20" height="26" fill="#60a5fa"/>
+    <rect x="30" y="10" width="24" height="14" fill="#a78bfa"/>
+    <rect x="30" y="24" width="24" height="12" fill="#93c5fd"/>
+    <rect x="10" y="36" width="14" height="18" fill="#93c5fd"/>
+    <rect x="24" y="36" width="30" height="18" fill="#fb7185"/>
+  </g>
+  <circle cx="54" cy="10" r="4" fill="#fbbf24"/>
+  <path d="M54 10 L42 17" stroke="#fbbf24" stroke-width="2" stroke-dasharray="3 2"/>
+</svg>
