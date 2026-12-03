@@ -1,0 +1,13 @@
+{
+  "name": "floorset-visualizer",
+  "version": "2.0.0",
+  "description": "ICCAD 2026 Problem C (FloorSet Challenge) testcase visualizer with the official scoring breakdown",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/engine_test.js && node tests/editing_test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

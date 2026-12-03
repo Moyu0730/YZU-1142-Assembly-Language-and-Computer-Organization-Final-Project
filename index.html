@@ -6,84 +6,131 @@
 <meta name="description" content="ICCAD 2026 CAD Contest Problem C（FloorSet Challenge）測資視覺化與官方評分公式拆解">
 <title>FloorSet 測資視覺化</title>
 <link rel="icon" type="image/svg+xml" href="assets/image/logo.svg">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body>
-<header>
-  <img class="logo" src="assets/image/logo.svg" alt="" width="28" height="28">
-  <h1>FloorSet 測資視覺化 <span class="sub">ICCAD 2026 Problem C</span></h1>
-  <label class="btn primary">上傳測資 JSON<input type="file" id="fCase" accept=".json,application/json" hidden></label>
-  <label class="btn">上傳解答 JSON<input type="file" id="fSol" accept=".json,application/json" hidden></label>
-  <button id="bSample">載入範例</button>
-  <button id="bDlCase">下載範例測資</button>
-  <button id="bDlSol">下載範例解答</button>
-  <span class="sp"></span>
-  <span id="status">也可以直接把 JSON 拖到畫面上</span>
-</header>
-<main>
-  <aside id="left">
-    <h2>測資摘要</h2>
-    <div class="kv" id="stats"></div>
-    <h2>檢視</h2>
-    <div class="row"><span class="sub">版圖</span><select id="selLayout"></select></div>
-    <div class="row"><span class="sub">著色</span>
-      <select id="selColor">
-        <option value="type">區塊類型</option>
-        <option value="cluster">Grouping（cluster）</option>
-        <option value="mib">MIB</option>
-        <option value="boundary">Boundary</option>
-      </select></div>
-    <div class="row">
-      <label><input type="checkbox" id="lyB2b" checked>b2b 連線</label>
-      <label><input type="checkbox" id="lyP2b" checked>p2b 連線</label>
-      <label><input type="checkbox" id="lyPins" checked>Pins</label>
-      <label><input type="checkbox" id="lyLbl" checked>編號</label>
-      <label><input type="checkbox" id="lyBnd" checked>Boundary 標記</label>
-      <label><input type="checkbox" id="lyBox" checked>Bounding box</label>
+<header class="topbar">
+  <div class="brand">
+    <img src="assets/image/logo.svg" alt="" width="30" height="30">
+    <div>
+      <h1>FloorSet Visualizer</h1>
+      <p>ICCAD 2026 · Problem C 測資視覺化</p>
     </div>
-    <h2>區塊列表</h2>
-    <div class="tbl"><table><thead><tr><th>#</th><th>a<sub>i</sub></th><th>w×h</th><th>類型</th><th>MIB</th><th>Grp</th><th>Bnd</th><th></th></tr></thead><tbody id="tbody"></tbody></table></div>
-    <h2>上傳格式</h2>
-    <details><summary>測資 JSON（官方 solve() 輸入）</summary>
-<pre>{
-  "block_count": 3,
-  "area_targets": [600, 900, 400],
-  "b2b_connectivity": [[0, 1, 2.0]],
-  "p2b_connectivity": [[0, 2, 1.0]],
-  "pins_pos": [[0, 15]],
-  "constraints": [[0,0,0,0,0], ...],
-  "target_positions": [[-1,-1,-1,-1], ...],
+  </div>
+  <div class="actions">
+    <label class="btn btn-primary">上傳測資<input type="file" id="fCase" accept=".json,application/json" hidden></label>
+    <label class="btn">上傳解答<input type="file" id="fSol" accept=".json,application/json" hidden></label>
+    <div class="menu">
+      <button class="btn" id="bMenu" aria-haspopup="true" aria-expanded="false">範例 <span aria-hidden="true">▾</span></button>
+      <div class="menu-list" id="menu" hidden>
+        <button data-act="load">載入範例測資</button>
+        <button data-act="dlCase">下載範例測資 JSON</button>
+        <button data-act="dlSol">下載範例解答 JSON</button>
+      </div>
+    </div>
+    <button class="btn btn-icon" id="bHelp" title="格式說明與操作方式" aria-label="說明">?</button>
+  </div>
+</header>
 
-  "hpwl_baseline": 123.4,   // 選填
-  "area_baseline": 8000,    // 選填
-  "ground_truth": [[x,y,w,h], ...] // 選填
-}</pre>
-<p class="sub">前 7 個欄位與 <code>op_wrapper.py</code> 傳給執行檔 stdin 的 payload 完全相同。
-b2b 每列 <code>[block_i, block_j, weight]</code>；p2b 每列 <code>[pin, block, weight]</code>；
-constraints 每列 <code>[fixed, preplaced, MIB id, cluster id, boundary bitmask]</code>，bitmask 1=左 2=右 4=上 8=下；
-target_positions 為 <code>(x,y,w,h)</code>，-1 表示未指定。第一欄為 -1 的連線列（padding）會被忽略。
-baseline 可改用資料集的 <code>metrics</code> 陣列。用 <code>export_testcase.py</code> 可從官方驗證集匯出。</p>
-    </details>
-    <details><summary>解答 JSON（官方 solve() 輸出）</summary>
-<pre>{"positions": [[x, y, w, h], ...]}</pre>
-<p class="sub">也接受純陣列，或 <code>--save-solutions</code> 產生的 <code>{"solutions":[{test_id, block_count, positions}]}</code>（自動挑 block_count 相符的那筆）。</p>
-    </details>
+<main class="layout">
+  <aside class="panel" id="left">
+    <section class="block">
+      <div id="caseTitle"></div>
+      <div class="stat-grid" id="stats"></div>
+      <p class="note warn" id="tposNote" hidden>此測資沒有 target_positions，無法檢查 fixed／preplaced。</p>
+    </section>
+
+    <section class="block">
+      <h2>檢視</h2>
+      <div class="field"><span class="label">版圖</span><div class="seg" id="segLayout" role="tablist"></div></div>
+      <div class="field"><span class="label">編輯</span>
+        <div class="edit-row">
+          <button class="btn btn-sm" id="bUndo" title="復原上一步 (Ctrl+Z)" disabled>復原</button>
+          <button class="btn btn-sm" id="bReset" title="還原成載入時的版圖" disabled>重設</button>
+          <button class="btn btn-sm" id="bExport" title="以官方 solve() 輸出格式下載">匯出解答</button>
+        </div>
+      </div>
+      <div class="field"><span class="label">著色</span>
+        <select id="selColor" aria-label="著色方式"></select>
+      </div>
+      <div class="field"><span class="label">圖層</span>
+        <div class="toggles">
+          <label class="tog"><input type="checkbox" data-layer="labels"><span>編號</span></label>
+          <label class="tog"><input type="checkbox" data-layer="pins"><span>Pins</span></label>
+          <label class="tog"><input type="checkbox" data-layer="bbox"><span>Bounding box</span></label>
+          <label class="tog"><input type="checkbox" data-layer="boundary"><span>Boundary 標記</span></label>
+          <label class="tog"><input type="checkbox" data-layer="b2b"><span>全部 b2b 連線</span></label>
+          <label class="tog"><input type="checkbox" data-layer="p2b"><span>全部 p2b 連線</span></label>
+        </div>
+      </div>
+      <p class="note">直接拖曳區塊即可移動（Preplaced 固定不動），Cost 會即時更新。靠近其他區塊的邊會自動吸附，按住 <kbd>Alt</kbd> 可暫停吸附。選取區塊時，一律會顯示它的連線。</p>
+    </section>
+
+    <section class="block grow">
+      <h2>區塊列表</h2>
+      <div class="tbl">
+        <table>
+          <thead><tr><th>#</th><th class="num">目標面積</th><th>類型</th><th>約束</th><th></th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </section>
   </aside>
 
   <section class="stage" id="stage">
-    <canvas id="cv"></canvas>
-    <div id="tip"></div>
-    <div id="legend"></div>
-    <div id="hint">滾輪縮放・拖曳平移・雙擊重置・點選區塊鎖定</div>
+    <canvas id="cv" aria-label="Floorplan 視覺化畫布"></canvas>
+    <div class="banner" id="banner" hidden>示意排列：只用來看區塊大小與約束，不是解答</div>
+    <div class="tools">
+      <button class="btn btn-icon" id="zIn" title="放大" aria-label="放大">+</button>
+      <button class="btn btn-icon" id="zOut" title="縮小" aria-label="縮小">−</button>
+      <button class="btn btn-icon" id="zFit" title="符合畫面 (F)" aria-label="符合畫面">⤢</button>
+    </div>
+    <div class="tip" id="tip" hidden></div>
+    <div class="legend" id="legend"></div>
+    <div class="drop-hint" id="dropHint" hidden>放開以載入 JSON</div>
   </section>
 
-  <aside id="right">
-    <div id="score"></div>
-  </aside>
+  <aside class="panel" id="right"><div id="score"></div></aside>
 </main>
 
+<dialog id="help">
+  <div class="dialog-head"><h2>格式說明</h2><button class="btn btn-icon" data-close aria-label="關閉">✕</button></div>
+  <h3>測資 JSON（官方 <code>solve()</code> 輸入）</h3>
+  <p>前 7 個欄位與 <code>op_wrapper.py</code> 傳給執行檔 stdin 的 payload 完全相同，其餘欄位選填。</p>
+<pre>{
+  "block_count": 3,
+  "area_targets": [600, 900, 400],
+  "b2b_connectivity": [[0, 1, 2.0]],         // [block_i, block_j, weight]
+  "p2b_connectivity": [[0, 2, 1.0]],         // [pin, block, weight]
+  "pins_pos": [[0, 15]],
+  "constraints": [[0, 0, 0, 0, 0], ...],     // [fixed, preplaced, MIB, cluster, boundary]
+  "target_positions": [[-1, -1, -1, -1], ...],
 
-<script src="assets/js/engine.js"></script>
-<script src="assets/js/app.js"></script>
+  "hpwl_baseline": 123.4,                    // 選填
+  "area_baseline": 8000,                     // 選填（或用資料集的 metrics）
+  "ground_truth": [[x, y, w, h], ...]        // 選填
+}</pre>
+  <ul>
+    <li>Boundary bitmask：1 = 左、2 = 右、4 = 上、8 = 下；角落為兩者相加（例如 5 = 左上）。</li>
+    <li><code>target_positions</code> 中的 -1 代表未指定；連線列第一欄為 -1 視為 padding。</li>
+    <li>官方驗證集可用 <code>export_testcase.py</code> 匯出成此格式。</li>
+  </ul>
+  <h3>解答 JSON（官方 <code>solve()</code> 輸出）</h3>
+<pre>{"positions": [[x, y, w, h], ...]}</pre>
+  <p>也接受純陣列，或 <code>--save-solutions</code> 產生的 <code>{"solutions": [...]}</code>（自動挑 block_count 相符的那一筆）。</p>
+  <h3>操作</h3>
+  <ul>
+    <li>拖曳區塊可移動（soft、fixed-shape 可動，preplaced 不可動），放開後立即重新評分；靠近其他區塊的邊會自動吸附，按住 <kbd>Alt</kbd> 暫停吸附。</li>
+    <li><kbd>Ctrl</kbd> + <kbd>Z</kbd> 復原，「重設」回到載入時的版圖，「匯出解答」以 <code>{"positions": [...]}</code> 格式下載目前版圖。</li>
+    <li>拖曳空白處平移、滾輪縮放、點選區塊鎖定，<kbd>Esc</kbd> 取消選取，<kbd>F</kbd> 符合畫面。</li>
+    <li>可直接把測資與解答一起拖進頁面。</li>
+  </ul>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script type="module" src="assets/js/main.js"></script>
 </body>
 </html>

@@ -1,9 +1,10 @@
 /**
- * Regression tests for assets/js/engine.js (expected values derived from iccad2026_evaluate.py).
- * Run: node tests/engine_test.js
+ * Regression tests for assets/js/core/engine.js (expected values derived from iccad2026_evaluate.py).
+ * Run: npm test
  */
-const assert = require('assert');
-const E = require('../assets/js/engine.js');
+import assert from 'node:assert';
+import * as E from '../assets/js/core/engine.js';
+
 const o = E.sampleCase(), tc = E.parseCase(o);
 // ground truth scores exactly baseline, no violations
 let r = E.evaluate(tc, tc.gt);
