@@ -7,7 +7,7 @@
  */
 import { sampleCase } from '../core/engine.js';
 import { MoveBlockCommand, ResetLayoutCommand } from '../core/commands.js';
-import { toast, downloadJson } from '../utils.js';
+import { toast, downloadJson, fileStem } from '../utils.js';
 
 export class AppController {
   constructor(model, view, history) {
@@ -66,8 +66,7 @@ export class AppController {
   }
 
   exportSolution() {
-    const name = (this.model.testcase.name || 'testcase').replace(/[^\w-]+/g, '_');
-    downloadJson(`${name}_${this.model.activeKey}_solution.json`, { positions: this.model.positions });
+    downloadJson(`${fileStem(this.model.testcase.name)}_${this.model.activeKey}_solution.json`, { positions: this.model.positions });
   }
 
   // ---- scoring parameters ----

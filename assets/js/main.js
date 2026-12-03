@@ -4,7 +4,8 @@
  *   FloorplanModel ─┐              ┌─ CanvasView
  *   ViewState ──────┤              ├─ SidebarView
  *   CommandHistory ─┼─ (Observer) ─┼─ ScoreView
- *   SettingsModel ──┘              └─ SettingsView
+ *   SettingsModel ──┘              ├─ SettingsView
+ *                                  └─ ExportView (PNG / PDF via floorplan_renderer + core/pdf)
  *          ▲
  *          └── AppController ◀── PointerController / IoController / keyboard
  */
@@ -16,6 +17,7 @@ import { CanvasView } from './views/canvas_view.js';
 import { SidebarView } from './views/sidebar_view.js';
 import { ScoreView } from './views/score_view.js';
 import { SettingsView } from './views/settings_view.js';
+import { ExportView } from './views/export_view.js';
 import { AppController } from './controllers/app_controller.js';
 import { PointerController } from './controllers/pointer_controller.js';
 import { IoController } from './controllers/io_controller.js';
@@ -40,6 +42,10 @@ const canvasView = new CanvasView({
 new SidebarView(model, view, history, app);
 new ScoreView($('score'), model, view, app, settings);
 new PointerController(canvasView, model, view, app, settings);
+new ExportView({
+  dialog: $('exportDialog'), openButton: $('bExportImage'), downloadButton: $('bDoExport'), preview: $('exportPreview'),
+  scaleField: $('exportScaleField'), bgSwatch: $('exportBgSwatch'), bgText: $('exportBgText'), info: $('exportInfo'),
+}, model, view, settings);
 new IoController(app);
 
 $('zIn').addEventListener('click', () => canvasView.zoomCenter(1.25));

@@ -39,13 +39,19 @@ export function toast(message, isError = false) {
   toast.timer = setTimeout(() => { el.className = 'toast' + (isError ? ' err' : ''); }, isError ? 6000 : 2600);
 }
 
-export function downloadJson(filename, data) {
+export function downloadBlob(filename, blob) {
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+  a.href = URL.createObjectURL(blob);
   a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+
+export const downloadJson = (filename, data) =>
+  downloadBlob(filename, new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+
+/** Safe file-name stem from free text (testcase names come from uploaded JSON). */
+export const fileStem = text => String(text || 'testcase').replace(/[^\w-]+/g, '_').replace(/^_+|_+$/g, '') || 'testcase';
 
 /** Coalesce repeated calls into one per animation frame (render batching). */
 export function frameScheduler(callback) {

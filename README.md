@@ -10,6 +10,7 @@
 4. **直接拖曳區塊**：soft 與 fixed-shape 可移動，preplaced 固定不動。區塊靠近其他區塊的邊會自動吸附（按住 <kbd>Alt</kbd> 可暫停），Cost 即時更新。<kbd>Ctrl</kbd>+<kbd>Z</kbd> 復原，「重設」還原版圖，「匯出解答」下載 `{"positions": [...]}`。
 5. 右側最上方是 Cost 總覽，下面每一段評分步驟都可以展開，看公式與代入後的數值。點 `#i`、`G1`、`M1` 標籤可在圖上標示對應的區塊或群組。
 6. 右上角齒輪打開**設定**：背景主題（淺色／深色／深藍）、公式大小、小數位數、拖曳吸附與吸附距離、背景連線透明度、原點座標軸、滑鼠提示。變更立即生效並記在瀏覽器中，可一鍵恢復預設值。
+7. **匯出圖片**：先預覽，再選 PNG（1×／2×／3×）或 PDF，可選擇是否包含標題與評分摘要、圖例。底色與當下主題相同；PDF 為無損嵌入的單頁文件，不依賴任何外部套件。
 
 ## 測資格式（官方 `solve()` 輸入）
 
@@ -71,10 +72,13 @@ target positions 與 baseline 的產生方式和 `ContestEvaluator.evaluate` 相
 │       │   ├── view_state.js           # 檢視狀態：相機、選取、圖層
 │       │   ├── settings_model.js       # 使用者設定：驗證、儲存（localStorage）
 │       │   ├── commands.js             # 移動／重設指令與復原紀錄
-│       │   ├── geometry.js             # 吸附與點選判定
+│       │   ├── geometry.js             # 吸附、點選判定、鏡頭縮放
+│       │   ├── pdf.js                  # 無相依的單頁 PDF 產生器
 │       │   └── observable.js           # 事件發布／訂閱基底類別
 │       ├── views/
-│       │   ├── canvas_view.js          # Canvas 版圖繪製
+│       │   ├── canvas_view.js          # 畫面上的版圖：鏡頭、提示、圖例
+│       │   ├── floorplan_renderer.js   # 版圖繪製（畫面與匯出共用）
+│       │   ├── export_view.js          # 匯出預覽對話框與 PNG／PDF 輸出
 │       │   ├── sidebar_view.js         # 測資摘要、檢視設定、區塊列表
 │       │   ├── score_view.js           # Cost 總覽與公式面板
 │       │   ├── settings_view.js        # 設定對話框與主題套用
@@ -86,7 +90,8 @@ target positions 與 baseline 的產生方式和 `ContestEvaluator.evaluate` 相
 ├── tests/
 │   ├── engine_test.js                  # 評分引擎回歸測試
 │   ├── editing_test.js                 # Model、指令、吸附測試
-│   └── settings_test.js                # 設定驗證與儲存測試
+│   ├── settings_test.js                # 設定驗證與儲存測試
+│   └── pdf_test.js                     # PDF 結構與無損影像測試
 ├── package.json                        # ES module 設定與 npm test
 ├── export_testcase.py                  # 官方驗證集 → JSON 匯出工具
 ├── op_wrapper.py                       # 官方提供的執行檔 wrapper（參考用）

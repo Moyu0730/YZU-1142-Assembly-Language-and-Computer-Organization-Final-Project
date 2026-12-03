@@ -5,7 +5,7 @@
 import { groups, caseWeight, isFixed, isPre } from '../core/engine.js';
 import { LAYOUTS } from '../core/floorplan_model.js';
 import { COLOR_STRATEGIES } from './color_strategies.js';
-import { hardIssues } from './canvas_view.js';
+import { hardIssues } from './floorplan_renderer.js';
 import { $, esc, fmt, sigPct, boundaryText } from '../utils.js';
 
 export class SidebarView {

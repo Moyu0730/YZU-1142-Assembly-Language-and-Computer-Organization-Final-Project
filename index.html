@@ -35,6 +35,10 @@
         <button data-act="dlSol">下載範例解答 JSON</button>
       </div>
     </div>
+    <button class="btn" id="bExportImage" title="匯出版圖為 PNG 或 PDF">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+      匯出圖片
+    </button>
     <button class="btn btn-icon" id="bHelp" title="格式說明與操作方式" aria-label="說明">?</button>
     <button class="btn btn-icon" id="bSettings" title="設定" aria-label="設定">
       <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -205,6 +209,45 @@
   <div class="dialog-foot">
     <button class="btn" id="bResetSettings">恢復預設值</button>
     <button class="btn btn-primary" data-close>完成</button>
+  </div>
+</dialog>
+
+<dialog id="exportDialog" class="export" aria-labelledby="exportTitle">
+  <div class="dialog-head"><h2 id="exportTitle">匯出圖片</h2><button class="btn btn-icon" data-close aria-label="關閉">✕</button></div>
+  <div class="export-body">
+    <div class="export-preview" id="exportPreview"></div>
+    <div class="export-options">
+      <div class="option">
+        <span class="label">格式</span>
+        <div class="seg" role="tablist" aria-label="格式">
+          <button role="tab" data-format="png">PNG</button>
+          <button role="tab" data-format="pdf">PDF</button>
+        </div>
+      </div>
+      <div class="option" id="exportScaleField">
+        <span class="label">解析度</span>
+        <div class="seg" role="tablist" aria-label="解析度">
+          <button role="tab" data-scale="1">1×</button>
+          <button role="tab" data-scale="2">2×</button>
+          <button role="tab" data-scale="3">3×</button>
+        </div>
+      </div>
+      <div class="option">
+        <span class="label">內容</span>
+        <label class="check-line"><input type="checkbox" data-export="summary">標題與評分摘要</label>
+        <label class="check-line"><input type="checkbox" data-export="legend">圖例</label>
+      </div>
+      <div class="option">
+        <span class="label">底色</span>
+        <div class="bg-chip"><i id="exportBgSwatch"></i><span id="exportBgText"></span></div>
+        <p class="note">與目前的主題相同，可在設定中切換。</p>
+      </div>
+      <p class="note" id="exportInfo"></p>
+    </div>
+  </div>
+  <div class="dialog-foot">
+    <button class="btn" data-close>取消</button>
+    <button class="btn btn-primary" id="bDoExport">下載 PNG</button>
   </div>
 </dialog>
 
